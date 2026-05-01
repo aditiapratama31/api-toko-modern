@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Aplikasi Toko - Daftar Barang">
+    <title>Toko App | Daftar Barang</title>
+
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="manifest" href="manifest.json">
+
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+
+        .row-animate {
+            opacity: 0;
+            transform: translateY(8px);
+            animation: rowIn 0.3s ease forwards;
+        }
+        @keyframes rowIn {
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .skeleton {
+            background: linear-gradient(90deg, #f1f5f9 25%, #e2e8f0 50%, #f1f5f9 75%);
+            background-size: 200% 100%;
+            animation: shimmer 1.4s infinite;
+        }
+        @keyframes shimmer {
+            0%   { background-position: 200% 0; }
+            100% { background-position: -200% 0; }
+        }
+    </style>
+</head>
+
+<body class="bg-slate-50 min-h-screen">
+
+    <div class="max-w-3xl mx-auto px-4 py-12">
+
+        <!-- Header -->
+        <div class="flex items-center gap-4 mb-8">
+            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-14 h-14 text-slate-800">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 10.5V6a3.75 3.75 0 1 0-7.5 0v4.5m11.356-1.993 1.263 12c.07.665-.45 1.243-1.119 1.243H4.25a1.125 1.125 0 0 1-1.12-1.243l1.264-12A1.125 1.125 0 0 1 5.513 7.5h12.974c.576 0 1.059.435 1.119 1.007ZM8.625 10.5a.375.375 0 1 1-.75 0 .375.375 0 0 1 .75 0Zm7.5 0a.375.375 0 1 1-.75 0 .375.375 0 0 1 .75 0Z" />
+            </svg>
+            <div class="flex-1">
+                <h1 class="text-2xl font-bold text-slate-800">Daftar Barang</h1>
+                <p class="text-slate-400 text-sm">Manajemen inventaris toko</p>
+            </div>
+            <a href="tambah.html" class="px-5 py-2.5 bg-green-600 hover:bg-green-700 text-white text-sm font-semibold rounded-xl shadow-lg shadow-green-100 transition-all active:scale-95 flex items-center gap-2">
+                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor" class="w-4 h-4">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
+                </svg>
+                Tambah
+            </a>
+        </div>
+
+        <!-- Stats: Total Produk saja -->
+        <div id="stats-bar" class="mb-6 hidden">
+            <div class="inline-flex items-center gap-2 bg-white border border-slate-200 rounded-lg px-4 py-2 shadow-sm">
+                <svg class="w-4 h-4 text-blue-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                        d="M20 7l-8-4-8 4m16 0v10l-8 4m-8-4V7m8 14V11"/>
+                </svg>
+                <span class="text-sm text-slate-500">Total Produk:</span>
+                <span id="stat-total" class="text-sm font-semibold text-slate-800">-</span>
+            </div>
+        </div>
+
+        <!-- Card Tabel -->
+        <div class="bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden">
+
+            <!-- Skeleton Loading -->
+            <div id="loading-state" class="p-6 space-y-3">
+                <div class="skeleton h-10 rounded-lg w-full"></div>
+                <div class="skeleton h-9 rounded-lg w-full opacity-80"></div>
+                <div class="skeleton h-9 rounded-lg w-full opacity-60"></div>
+                <div class="skeleton h-9 rounded-lg w-4/5 opacity-40"></div>
+            </div>
+
+            <!-- Error State -->
+            <div id="error-state" class="hidden text-center py-16 px-6">
+                <img src="https://cdn-icons-png.flaticon.com/512/6195/6195678.png"
+                     alt="Error" class="w-14 h-14 mx-auto mb-4 opacity-40">
+                <p class="text-slate-600 font-medium mb-1">Gagal memuat data</p>
+                <p id="error-msg" class="text-slate-400 text-sm mb-5">Pastikan server dan API aktif.</p>
+                <button onclick="ambilDataBarang()"
+                    class="px-5 py-2 bg-blue-600 hover:bg-blue-700 text-white text-sm font-medium rounded-lg transition-colors">
+                    Coba Lagi
+                </button>
+            </div>
+
+            <!-- Tabel Data -->
+            <div id="table-container" class="hidden">
+                <table class="w-full text-sm">
+                    <thead class="bg-slate-50 border-b border-slate-200">
+                        <tr>
+                            <th class="px-5 py-3 text-left text-xs font-semibold text-slate-500 uppercase tracking-wide w-16">ID</th>
+                            <th class="px-5 py-3 text-left text-xs font-semibold text-slate-500 uppercase tracking-wide">Nama Barang</th>
+                            <th class="px-5 py-3 text-right text-xs font-semibold text-slate-500 uppercase tracking-wide">Harga</th>
+                        </tr>
+                    </thead>
+                    <!-- tbody DIKOSONGKAN — diisi otomatis oleh app.js melalui Fetch API -->
+                    <tbody id="tabel-barang">
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Footer tabel -->
+            <div id="table-footer" class="hidden px-5 py-3 border-t border-slate-100 text-right">
+                <span id="footer-count" class="text-xs text-slate-400"></span>
+            </div>
+
+        </div>
+        <!-- /Card Tabel -->
+
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>

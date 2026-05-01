@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistem Manajemen Toko</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        body { 
+            font-family: 'Plus Jakarta Sans', sans-serif; 
+            background: linear-gradient(135deg, #e0eafc 0%, #cfdef3 100%);
+            background-attachment: fixed;
+        }
+        .card { 
+            background: rgba(255, 255, 255, 0.9); 
+            backdrop-filter: blur(10px);
+            border-radius: 32px; 
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.05), 0 10px 10px -5px rgba(0, 0, 0, 0.02);
+            border: 1px solid rgba(255, 255, 255, 0.5);
+        }
+        .input-field {
+            background-color: #f8fafc;
+            border: 1px solid #f1f5f9;
+            transition: all 0.3s ease;
+        }
+        .input-field:focus {
+            background-color: #ffffff;
+            border-color: #0e86a8;
+            box-shadow: 0 0 0 4px rgba(14, 134, 168, 0.1);
+        }
+    </style>
+</head>
+<body class="min-h-screen py-12 px-4">
+
+    <div class="max-w-xl mx-auto space-y-8">
+        
+        <!-- Top Badge -->
+        <div class="flex justify-center">
+            <div class="inline-flex items-center px-4 py-2 rounded-full bg-white/50 backdrop-blur-md border border-white shadow-sm">
+                <div class="w-2 h-2 rounded-full bg-[#0e86a8] mr-2 animate-pulse"></div>
+                <span class="text-[10px] font-extrabold text-slate-600 uppercase tracking-[0.2em]">Sistem Manajemen Toko</span>
+            </div>
+        </div>
+
+        <!-- Card: Tambah Barang -->
+        <div class="card p-10">
+            <h2 class="text-xl font-extrabold text-slate-800 tracking-tight">Tambah Barang</h2>
+            <p class="text-slate-400 text-[11px] font-medium mt-1 mb-8">Isi formulir di bawah untuk menambah produk baru</p>
+
+            <form id="form-tambah" class="space-y-6">
+                <div>
+                    <label class="block text-[10px] font-extrabold text-slate-400 uppercase tracking-[0.15em] mb-2 ml-1">Nama Barang</label>
+                    <input type="text" id="nama_barang" name="nama_barang" required
+                        class="input-field w-full px-5 py-4 rounded-2xl outline-none text-sm font-semibold text-slate-700"
+                        placeholder="Contoh: Laptop Asus">
+                </div>
+
+                <div>
+                    <label class="block text-[10px] font-extrabold text-slate-400 uppercase tracking-[0.15em] mb-2 ml-1">Harga (Rp)</label>
+                    <input type="number" id="harga" name="harga" required
+                        class="input-field w-full px-5 py-4 rounded-2xl outline-none text-sm font-semibold text-slate-700"
+                        placeholder="Masukkan harga barang">
+                </div>
+
+                <button type="submit" id="btn-submit"
+                    class="w-full py-4 bg-[#0e86a8] hover:bg-[#0c7593] text-white font-extrabold rounded-2xl flex items-center justify-center gap-3 transition-all active:scale-[0.98] shadow-lg shadow-cyan-900/20 text-sm">
+                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="3" stroke="currentColor" class="w-4 h-4">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
+                    </svg>
+                    Simpan Barang
+                </button>
+            </form>
+            <p id="pesan" class="mt-4 text-center text-xs font-bold hidden"></p>
+        </div>
+
+        <!-- Card: Daftar Barang -->
+        <div class="card p-10">
+            <h2 class="text-xl font-extrabold text-slate-800 tracking-tight">Daftar Barang</h2>
+            <p class="text-slate-400 text-[11px] font-medium mt-1 mb-8">Semua produk yang tersedia di toko</p>
+
+            <!-- Stats Bar -->
+            <div class="grid grid-cols-2 gap-4 mb-10">
+                <div class="p-6 rounded-3xl bg-slate-50/50 border border-white text-center">
+                    <div id="stat-total" class="text-3xl font-extrabold text-slate-800 tracking-tighter">0</div>
+                    <div class="text-[9px] font-extrabold text-slate-400 uppercase tracking-[0.15em] mt-2">Total Produk</div>
+                </div>
+                <div class="p-6 rounded-3xl bg-slate-50/50 border border-white text-center">
+                    <div id="stat-rata" class="text-xl font-extrabold text-[#0e86a8] tracking-tight">Rp 0</div>
+                    <div class="text-[9px] font-extrabold text-slate-400 uppercase tracking-[0.15em] mt-2">Rata-rata Harga</div>
+                </div>
+            </div>
+
+            <!-- Table -->
+            <div class="overflow-x-auto">
+                <table class="w-full">
+                    <thead>
+                        <tr class="text-[10px] font-extrabold text-slate-400 uppercase tracking-[0.15em] border-b border-slate-100">
+                            <th class="pb-4 text-left w-12">#</th>
+                            <th class="pb-4 text-left">Nama Barang</th>
+                            <th class="pb-4 text-right">Harga</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tabel-barang" class="text-sm">
+                        <!-- Data rows load here -->
+                    </tbody>
+                </table>
+            </div>
+            
+            <!-- Loading indicator -->
+            <div id="loading" class="py-12 text-center">
+                <div class="inline-block w-6 h-6 border-4 border-slate-200 border-t-[#0e86a8] rounded-full animate-spin"></div>
+                <p class="text-slate-400 text-[11px] font-bold mt-3 tracking-widest uppercase">Memuat data...</p>
+            </div>
+        </div>
+
+    </div>
+
+    <script src="tambah.js"></script>
+</body>
+</html>
+
